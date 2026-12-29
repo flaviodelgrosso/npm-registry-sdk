@@ -4,8 +4,10 @@ import { buildSearchQueryWithQualifiers } from './qualifiers.ts';
 import type {
   DistTags,
   DownloadPeriod,
+  PackageDailyDownloads,
   PackageInfo,
   PackageMetadata,
+  RegistryDailyDownloads,
   RegistryDownloads,
   RegistryKeys,
   RegistryMetadata,
@@ -79,6 +81,31 @@ export default class NpmRegistry {
   ): Promise<RegistryDownloads> {
     return request<RegistryDownloads>(this.api, {
       endpoint: endpoints.getRegistryDownloads(period, packageName),
+      ...this.request,
+    });
+  }
+
+  /**
+   * Get daily download counts across all packages for the specified period.
+   * @see https://github.com/npm/registry/blob/main/docs/download-counts.md#ranges
+   */
+  public async getRegistryDailyDownloads(period: DownloadPeriod): Promise<RegistryDailyDownloads> {
+    return request<RegistryDailyDownloads>(this.api, {
+      endpoint: endpoints.getDailyDownloads(period),
+      ...this.request,
+    });
+  }
+
+  /**
+   * Get daily download counts for one package, including scoped packages.
+   * @see https://github.com/npm/registry/blob/main/docs/download-counts.md#ranges
+   */
+  public async getPackageDailyDownloads(
+    packageName: string,
+    period: DownloadPeriod,
+  ): Promise<PackageDailyDownloads> {
+    return request<PackageDailyDownloads>(this.api, {
+      endpoint: endpoints.getDailyDownloads(period, packageName),
       ...this.request,
     });
   }

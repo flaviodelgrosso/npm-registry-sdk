@@ -9,6 +9,20 @@ export type RegistryDownloads = {
   package?: string;
 };
 
+export type RegistryDailyDownloads = {
+  /** Daily counts for the requested period. */
+  downloads: { day: string; downloads: number }[];
+  /** The first day included in the response. */
+  start: string;
+  /** The last day included in the response. */
+  end: string;
+};
+
+export type PackageDailyDownloads = RegistryDailyDownloads & {
+  /** The package whose downloads were counted. */
+  package: string;
+};
+
 export type DownloadPeriod =
   /** Gets downloads for the last available day. In practice, this will usually be "yesterday" (in GMT) but if stats for that day have not yet landed, it will be the day before. */
   | 'last-day'
