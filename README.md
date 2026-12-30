@@ -115,6 +115,13 @@ console.log(allDownloads.downloads); // Total downloads for all packages
 const packageDownloads = await registry.getRegistryDownloads('last-month', 'react');
 console.log(packageDownloads.downloads); // Downloads for react package
 
+// Get a daily breakdown for the registry or for one package
+const dailyTotals = await registry.getRegistryDailyDownloads('last-week');
+const dailyReact = await registry.getPackageDailyDownloads('react', 'last-week');
+for (const { day, downloads } of dailyReact.downloads) {
+  console.log(day, downloads);
+}
+
 // Available periods: 'last-day', 'last-week', 'last-month', 'last-year'
 // You can also specify a custom date range: 'yyyy-mm-dd:yyyy-mm-dd'
 const customPeriod = await registry.getRegistryDownloads('2023-01-01:2023-12-31', 'react');
@@ -207,6 +214,17 @@ Periods:
 
 - Predefined: 'last-day', 'last-week', 'last-month', 'last-year'
 - Custom range: 'yyyy-mm-dd:yyyy-mm-dd'
+
+#### getRegistryDailyDownloads and getPackageDailyDownloads
+
+Use the same periods to get a series of daily counts. Both responses include
+`start`, `end` and a `downloads` array of `{ day, downloads }` objects.
+The package response also includes the `package` name.
+
+```typescript
+getRegistryDailyDownloads(period: DownloadPeriod): Promise<RegistryDailyDownloads>
+getPackageDailyDownloads(packageName: string, period: DownloadPeriod): Promise<PackageDailyDownloads>
+```
 
 #### getRegistryMetadata
 

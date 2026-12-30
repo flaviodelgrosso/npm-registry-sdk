@@ -8,6 +8,9 @@ export const endpoints = {
   getRegistryDownloads: (period: DownloadPeriod, packageName?: string) =>
     `/downloads/point/${encodeURIComponent(period)}${packageName ? `/${encodeURIComponent(packageName)}` : ''}`,
 
+  getDailyDownloads: (period: DownloadPeriod, packageName?: string) =>
+    `/downloads/range/${encodeURIComponent(period)}${packageName ? `/${encodeURIComponent(packageName)}` : ''}`,
+
   getPackage: (packageName: string) => `/${encodeURIComponent(packageName)}`,
 
   getPackageVersion: (packageName: string, version: string) =>

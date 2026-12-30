@@ -1,4 +1,4 @@
-import { ok, rejects, strictEqual } from 'node:assert';
+import { deepStrictEqual, ok, rejects, strictEqual } from 'node:assert';
 import { afterEach, describe, mock, test } from 'node:test';
 import NpmRegistry from '../src/registry.ts';
 
@@ -78,6 +78,43 @@ describe('Registry', () => {
 
     const result = await registry.getRegistryDownloads('last-week', 'react');
     ok(result.package === 'react');
+  });
+
+  test('should get daily downloads for the whole registry', async () => {
+    const data = {
+      start: '2025-01-01',
+      end: '2025-01-02',
+      downloads: [
+        { day: '2025-01-01', downloads: 0 },
+        { day: '2025-01-02', downloads: 123 },
+      ],
+    };
+    mockedFetch.mock.mockImplementationOnce(async () => Response.json(data));
+
+    const result = await registry.getRegistryDailyDownloads('2025-01-01:2025-01-02');
+    deepStrictEqual(result, data);
+    strictEqual(
+      mockedFetch.mock.calls[0].arguments[0],
+      'https://api.npmjs.org/downloads/range/2025-01-01%3A2025-01-02',
+    );
+  });
+
+  test('should get daily downloads for a scoped package using the configured API', async () => {
+    const client = new NpmRegistry({ api: 'https://example.com' });
+    const data = {
+      start: '2025-01-01',
+      end: '2025-01-01',
+      package: '@scope/pkg',
+      downloads: [{ day: '2025-01-01', downloads: 42 }],
+    };
+    mockedFetch.mock.mockImplementationOnce(async () => Response.json(data));
+
+    const result = await client.getPackageDailyDownloads('@scope/pkg', 'last-day');
+    deepStrictEqual(result, data);
+    strictEqual(
+      mockedFetch.mock.calls[0].arguments[0],
+      'https://example.com/downloads/range/last-day/%40scope%2Fpkg',
+    );
   });
 
   test('should get package information', async () => {
